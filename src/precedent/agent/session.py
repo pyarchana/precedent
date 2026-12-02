@@ -87,7 +87,12 @@ async def open_session(
             )
 
     session_id = await with_retry(op, description="open session")
-    log.info("opened session %s for %s", session_id[:8], contributor_login or "anonymous")
+    safe_contributor_login = (
+        "anonymous"
+        if contributor_login is None
+        else contributor_login.replace("\r", "").replace("\n", "")
+    )
+    log.info("opened session %s for %s", session_id[:8], safe_contributor_login)
     return session_id
 
 
