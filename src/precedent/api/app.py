@@ -742,7 +742,9 @@ async def review_pull_request(settings, opened: dict, rec: obs.Request) -> dict:
         # Most often a permission the installation was never granted, which no
         # retry fixes. Logged loudly because it is invisible from GitHub's side:
         # the delivery succeeded, the comment simply never appeared.
-        log.error("could not act on %s#%s: %s", opened["repo"], opened["pr_number"], exc)
+        safe_repo = str(opened.get("repo", "")).replace("\r", "").replace("\n", "")
+        safe_pr_number = str(opened.get("pr_number", "")).replace("\r", "").replace("\n", "")
+        log.error("could not act on %s#%s: %s", safe_repo, safe_pr_number, exc)
         return {"status": "error", "reason": "github refused the request"}
     finally:
         await settle_budget(reservation, deps.chat.spent - before)
