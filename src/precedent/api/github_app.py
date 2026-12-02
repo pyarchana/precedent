@@ -430,7 +430,7 @@ def parse_pull_request(event: str, payload: dict) -> dict | None:
     pull = payload.get("pull_request") or {}
     number = pull.get("number")
     repo = (payload.get("repository") or {}).get("full_name")
-    if number is None or not repo:
+    if not isinstance(number, int) or number <= 0 or not repo:
         return None
 
     # A draft is explicitly unfinished. Commenting on one is interrupting
